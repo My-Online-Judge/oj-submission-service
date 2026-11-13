@@ -6,6 +6,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.beans.factory.config.YamlPropertiesFactoryBean;
+import org.springframework.boot.convert.DurationStyle;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.transaction.support.SimpleTransactionStatus;
 import org.springframework.transaction.support.TransactionCallback;
 import org.springframework.transaction.support.TransactionOperations;
@@ -51,6 +54,20 @@ class SubmissionReconcileJobTest {
     void setUp() {
         job = new SubmissionReconcileJob(timeouts, outboxWriter, verdictPubSub, transactions,
                 Duration.ofMinutes(3), Duration.ofMinutes(30), Duration.ofMinutes(5));
+    }
+
+    /**
+     * judge-worker may wait JUDGE_TIMEOUT_MAX_SECONDS (300 s, checker compile included) for one Judge call, then
+     * publishes the verdict: a shorter judging timeout fails a judging that is still running and drops its verdict.
+     */
+    @Test
+    void judgingTimeoutDefaultOutlastsTheWorkersLongestJudgeCall() {
+        YamlPropertiesFactoryBean yaml = new YamlPropertiesFactoryBean();
+        yaml.setResources(new ClassPathResource("application.yml"));
+        String value = yaml.getObject().getProperty("judge.judging-timeout");   // ${JUDGE_JUDGING_TIMEOUT:<default>}
+        Duration fallback = DurationStyle.detectAndParse(value.replaceAll("^\\$\\{JUDGE_JUDGING_TIMEOUT:(.+)}$", "$1"));
+
+        assertThat(fallback).isGreaterThanOrEqualTo(Duration.ofSeconds(300 + 20));
     }
 
     /** A practice row (no contest) of generation {@code rejudgeCount} one of the rules failed. */

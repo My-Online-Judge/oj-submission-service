@@ -34,7 +34,7 @@
 		<!-- The protobuf runtime must not be older than the version oj-common generates its stubs with (its
 		     protobuf-java.version; the generated classes refuse to load otherwise). Pinned through protobuf-bom below,
 		     ahead of the Spring gRPC BOM, so it wins. Bump together with oj-common. -->
-		<protobuf-java.version>4.36.2</protobuf-java.version>
+		<protobuf-java.version>4.37.0</protobuf-java.version>
 		<resilience4j.version>2.4.0</resilience4j.version>
 		<!-- Trivy (CI) CRITICAL fixes, newer than the Boot 3.5.16 BOM: netty CVE-2026-75595, tomcat CVE-2026-65182/65905/68525.
 		     Override: remove when the Spring Boot BOM provides >= this version (Dependabot does not track property overrides). -->
@@ -94,7 +94,7 @@
 		<dependency>
 			<groupId>org.springdoc</groupId>
 			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-			<version>2.9.1</version>
+			<version>2.10.1</version>
 		</dependency>
 
 		<!-- Security-->

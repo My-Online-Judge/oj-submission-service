@@ -21,7 +21,7 @@ import java.util.function.Supplier;
  * Safety net for lost work: a submission whose verdict will never come is failed with SYSTEM_ERROR. Only two kinds of
  * row qualify ({@link SubmissionTimeouts}):
  * <ul>
- *   <li>JUDGING whose worker started more than {@code judge.judging-timeout} (3 min) ago: the worker, its sandbox or
+ *   <li>JUDGING whose worker started more than {@code judge.judging-timeout} (6 min) ago: the worker, its sandbox or
  *       the verdict died ({@value SubmissionTimeouts#JUDGING_TIMED_OUT});</li>
  *   <li>PENDING whose judge request left the outbox more than {@code judge.pending-timeout} (30 min) ago, or without
  *       a request row was created that long ago, <em>and</em> no worker started an older submission in the last
@@ -47,7 +47,7 @@ public class SubmissionReconcileJob {
 
     public SubmissionReconcileJob(SubmissionTimeouts timeouts, OutboxWriter outboxWriter, VerdictPubSub verdictPubSub,
                                   TransactionOperations transaction,
-                                  @Value("${judge.judging-timeout:3m}") Duration judgingTimeout,
+                                  @Value("${judge.judging-timeout}") Duration judgingTimeout,
                                   @Value("${judge.pending-timeout:30m}") Duration pendingTimeout,
                                   @Value("${judge.pending-progress-window:5m}") Duration pendingProgressWindow) {
         this.timeouts = timeouts;

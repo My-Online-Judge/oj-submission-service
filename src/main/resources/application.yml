@@ -116,8 +116,10 @@ judge:
   server:
     token: default_token
   # Reconcile job (SubmissionReconcileJob): a JUDGING submission whose worker started longer ago than this is failed
-  # with SYSTEM_ERROR ("Judging timed out")...
-  judging-timeout: ${JUDGE_JUDGING_TIMEOUT:3m}
+  # with SYSTEM_ERROR ("Judging timed out")... Above judge-worker's longest Judge call (JUDGE_TIMEOUT_MAX_SECONDS, 300 s,
+  # checker compile included; the worker restarts this clock when it fails over to another sandbox) plus the publish,
+  # or a slow judging that is still running is failed and its verdict thrown away. SubmissionReconcileJobTest pins it.
+  judging-timeout: ${JUDGE_JUDGING_TIMEOUT:6m}
   # ...and a PENDING one whose judge request left the outbox longer ago than this ("Judging request lost") — but only when
   # no worker has started an older submission in the last pending-progress-window: a long queue that is drained in order
   # is waiting, not lost, while one that newer submissions overtook (or nobody works on) was lost or skipped.

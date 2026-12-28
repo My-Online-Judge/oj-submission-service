@@ -144,12 +144,16 @@ class NoConnectionHeldAcrossRemoteCallsTest extends PostgresTest {
             probe();
             return Set.of(slug);
         });
+        when(catalog.frozenContests()).thenAnswer(inv -> {
+            probe();
+            return Set.of();
+        });
 
         mockMvc.perform(get("/api/v1/users/{id}/stats", user))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.solvedProblems[0]").value(slug));
 
-        assertThat(activeAtCalls).as("active connections during ListVisibleSlugs").containsExactly(0);
+        assertThat(activeAtCalls).as("active connections during ListFrozenContests and ListVisibleSlugs").containsExactly(0, 0);
     }
 
     @Test

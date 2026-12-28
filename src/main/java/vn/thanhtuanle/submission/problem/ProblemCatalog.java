@@ -54,4 +54,12 @@ public interface ProblemCatalog {
      * @throws ProblemCatalogUnavailableException problems cannot be reached right now
      */
     Set<String> visibleSlugs(Collection<String> slugs);
+
+    /**
+     * The contests whose scoreboard is frozen now: only the submitter may learn a verdict made in one of them.
+     *
+     * @throws ProblemCatalogUnavailableException problems cannot be reached right now, or problem-service is too old
+     *                                            to know
+     */
+    Set<UUID> frozenContests();
 }

@@ -22,6 +22,9 @@ import vn.thanhtuanle.judge.dto.JudgeResultDto;
 @Repository
 public interface SubmissionRepository extends JpaRepository<Submission, UUID>, JpaSpecificationExecutor<Submission> {
 
+    /** What a profile's reader may learn of: nothing of a frozen contest, or no contest at all when practiceOnly. */
+    String SHOWN = "(s.contestId IS NULL OR (:practiceOnly = FALSE AND s.contestId NOT IN :frozen))";
+
     /** The admin search: a page with the languages loaded in the same query (no N+1). */
     @Override
     @EntityGraph(attributePaths = "language")
@@ -192,17 +195,20 @@ public interface SubmissionRepository extends JpaRepository<Submission, UUID>, J
     @Query("""
             SELECT COUNT(s), SUM(CASE WHEN s.status = 0 THEN 1L ELSE 0L END), COUNT(DISTINCT s.problemSlug)
             FROM Submission s
-            WHERE s.userId = :userId AND s.status NOT IN (6, 7)
-            """)
-    List<Object[]> aggregateTerminal(@Param("userId") UUID userId);
+            WHERE s.userId = :userId AND s.status NOT IN (6, 7) AND
+            """ + SHOWN)
+    List<Object[]> aggregateTerminal(@Param("userId") UUID userId, @Param("practiceOnly") boolean practiceOnly,
+                                     @Param("frozen") Collection<UUID> frozen);
 
     /** The distinct slugs a user got accepted on, ascending. */
-    @Query("SELECT DISTINCT s.problemSlug FROM Submission s WHERE s.userId = :userId AND s.status = 0 "
-            + "ORDER BY s.problemSlug")
-    List<String> findSolvedSlugs(@Param("userId") UUID userId);
+    @Query("SELECT DISTINCT s.problemSlug FROM Submission s WHERE s.userId = :userId AND s.status = 0 AND "
+            + SHOWN + " ORDER BY s.problemSlug")
+    List<String> findSolvedSlugs(@Param("userId") UUID userId, @Param("practiceOnly") boolean practiceOnly,
+                                 @Param("frozen") Collection<UUID> frozen);
 
     /** A user's newest submissions of any status, with the language loaded (no N+1). */
     @EntityGraph(attributePaths = "language")
-    @Query("SELECT s FROM Submission s WHERE s.userId = :userId ORDER BY s.createdAt DESC, s.id DESC")
-    List<Submission> findRecent(@Param("userId") UUID userId, Pageable page);
+    @Query("SELECT s FROM Submission s WHERE s.userId = :userId AND " + SHOWN + " ORDER BY s.createdAt DESC, s.id DESC")
+    List<Submission> findRecent(@Param("userId") UUID userId, @Param("practiceOnly") boolean practiceOnly,
+                                @Param("frozen") Collection<UUID> frozen, Pageable page);
 }

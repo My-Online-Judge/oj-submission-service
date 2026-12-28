@@ -9,6 +9,7 @@ import vn.thanhtuanle.common.exception.ErrorCode;
 import vn.thanhtuanle.oj.common.grpc.ProblemRpcReasons;
 import vn.thanhtuanle.oj.common.grpc.problem.v1.GetJudgeSpecRequest;
 import vn.thanhtuanle.oj.common.grpc.problem.v1.GetSampleTestCasesRequest;
+import vn.thanhtuanle.oj.common.grpc.problem.v1.ListFrozenContestsRequest;
 import vn.thanhtuanle.oj.common.grpc.problem.v1.ListVisibleSlugsRequest;
 import vn.thanhtuanle.oj.common.grpc.problem.v1.ProblemInternalGrpc;
 import vn.thanhtuanle.oj.common.web.error.AppException;
@@ -21,13 +22,14 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 /**
  * {@link ProblemCatalog} over problem-service's internal gRPC API. Each attempt has its own deadline; the
  * retry wraps the circuit breaker, so every attempt counts and an open breaker is not retried. An attempt is refused at
  * once while the channel recovers from a failure ({@link ChannelRecovery}). The judge spec and the sample test cases
- * share one breaker and retry; {@link #visibleSlugs}, which anonymous profile views call, has its own, so its failures
- * and its traffic never open (or take the probes of) the breaker that gates every submit.
+ * share one breaker and retry; {@link #visibleSlugs} and {@link #frozenContests}, which anonymous profile views call, have
+ * their own, so their failures and traffic never open (or take the probes of) the breaker that gates every submit.
  */
 @Slf4j
 public class GrpcProblemCatalog implements ProblemCatalog {
@@ -45,7 +47,7 @@ public class GrpcProblemCatalog implements ProblemCatalog {
 
     /**
      * @param circuitBreaker    and {@code retry}: the judge spec and the sample test cases
-     * @param visibilityBreaker and {@code visibilityRetry}: {@link #visibleSlugs} only
+     * @param visibilityBreaker and {@code visibilityRetry}: {@link #visibleSlugs} and {@link #frozenContests}
      */
     public GrpcProblemCatalog(ProblemInternalGrpc.ProblemInternalBlockingStub stub, CircuitBreaker circuitBreaker,
             Retry retry, CircuitBreaker visibilityBreaker, Retry visibilityRetry, Duration deadline,
@@ -131,6 +133,20 @@ public class GrpcProblemCatalog implements ProblemCatalog {
                     .getSlugsList());
         } catch (StatusRuntimeException e) {
             log.warn("problem-service could not list the visible slugs: {}", e.getStatus());
+            throw new ProblemCatalogUnavailableException();
+        } catch (CallNotPermittedException e) {
+            throw new ProblemCatalogUnavailableException();
+        }
+    }
+
+    @Override
+    public Set<UUID> frozenContests() {
+        try {
+            return call(visibilityBreaker, visibilityRetry,
+                    () -> withDeadline().listFrozenContests(ListFrozenContestsRequest.getDefaultInstance()))
+                    .getContestIdsList().stream().map(UUID::fromString).collect(Collectors.toUnmodifiableSet());
+        } catch (StatusRuntimeException e) {
+            log.warn("problem-service could not list the frozen contests: {}", e.getStatus());
             throw new ProblemCatalogUnavailableException();
         } catch (CallNotPermittedException e) {
             throw new ProblemCatalogUnavailableException();

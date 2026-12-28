@@ -97,6 +97,18 @@ class GrpcProblemCatalogTest {
     }
 
     @Test
+    void frozenContestsAsksOnceAndFailsAsUnavailable() {
+        java.util.UUID contest = java.util.UUID.randomUUID();
+        problems.answer(vn.thanhtuanle.oj.common.grpc.problem.v1.ListFrozenContestsResponse.newBuilder()
+                .addContestIds(contest.toString()).build());
+        assertThat(catalog().frozenContests()).containsExactly(contest);
+        assertThat(problems.calls).hasValue(1);
+
+        problems.fail(Status.UNIMPLEMENTED); // a problem-service from before the freeze
+        assertThatThrownBy(() -> catalog().frozenContests()).isInstanceOf(ProblemCatalogUnavailableException.class);
+    }
+
+    @Test
     void failingVisibilityCallsNeverTouchTheBreakerThatGatesSubmits() {
         // Anonymous profile views call ListVisibleSlugs. UNIMPLEMENTED (a problem-service without it) is a failure, and
         // 10 of them open a breaker: only the visibility one, so submits still get their judge spec.
@@ -294,6 +306,12 @@ class GrpcProblemCatalogTest {
         public void listVisibleSlugs(vn.thanhtuanle.oj.common.grpc.problem.v1.ListVisibleSlugsRequest request,
                 StreamObserver<vn.thanhtuanle.oj.common.grpc.problem.v1.ListVisibleSlugsResponse> observer) {
             lastSlugs = request.getSlugsList();
+            reply(observer);
+        }
+
+        @Override
+        public void listFrozenContests(vn.thanhtuanle.oj.common.grpc.problem.v1.ListFrozenContestsRequest request,
+                StreamObserver<vn.thanhtuanle.oj.common.grpc.problem.v1.ListFrozenContestsResponse> observer) {
             reply(observer);
         }
 

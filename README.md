@@ -9,7 +9,7 @@ service of its own with its own database in sub-project 3b.
 
 | Port | Purpose |
 |---|---|
-| 8000 | API — the api-gateway routes `/api/v1/{submissions,languages,judge-servers}/**` here; the sandboxes post their heartbeat to `/api/judge_server_heartbeat` |
+| 8000 | API — the api-gateway routes `/api/v1/{submissions,languages,judge-servers}/**` and `/api/v1/audit/submission` here; the sandboxes post their heartbeat to `/api/judge_server_heartbeat` |
 | 8081 | actuator: `/actuator/health`, `/actuator/prometheus` (dev/prod profiles) |
 
 Configuration comes from `judge-deployment/.env.submission` (see `.env.submission.example` there): its own
@@ -31,6 +31,14 @@ program's output), then the single `verdict` event with the full `SubmissionResp
 progress are advisory: they are not stored, they are fanned out across instances over the Redis channel `oj.judging`
 (the verdict over `oj.verdicts`), and a lost one leaves only a gap the verdict fills. A record of either topic the
 consumer gives up on is dropped, not dead-lettered.
+
+Languages: `GET /api/v1/languages` is the public list of enabled ones. With `language:update` (SYS_ROOT only),
+`GET /api/v1/languages/all` adds the disabled ones and `PUT /api/v1/languages/{id}` (`disabled`, `compileCommand`,
+`compileMaxMemory` in bytes, 16 MB to 4 GB, or -1 for no limit) changes one. A disabled language takes no new submission; its
+old ones open and can be rejudged. The run command is not editable: Java's holds the policy that keeps a submission off the test
+data. C++'s compile command also compiles the checkers.
+
+Admin writes are logged in `t_admin_audit`, read at `GET /api/v1/audit/submission` (`audit:read`, SYS_ROOT only).
 
 ## Build and test
 

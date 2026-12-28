@@ -44,16 +44,21 @@ public class JudgeService {
             "go", List.of("GODEBUG=madvdontneed=1"));
 
     /*
+     * The wall clock of every compile, a submission's or a checker's: CPU time bounds the work, and a compiler that waits for
+     * a cold disk (the first compile after a sandbox restart) must not read as a compile error.
+     */
+    private static final int COMPILE_MAX_REAL_TIME_MS = 20000;
+
+    /*
      * A checker, as qduoj compiles and runs it. qduoj formats the braces itself: the binary is cached per sandbox as
      * /judger/spj/spj-<version> and runs as `spj <input file> <user output file>`. It is compiled inside the first
-     * judge request that needs it, so it gets more time than a submission's compile.
+     * judge request that needs it, so it gets more CPU time than a submission's compile.
      */
     private static final String SPJ_EXE_NAME = "spj-{spj_version}";
     private static final String SPJ_SRC_NAME = "spj-{spj_version}.cpp";
     private static final String SPJ_COMMAND = "{exe_path} {in_file_path} {user_out_file_path}";
     private static final String SPJ_SECCOMP_RULE = "c_cpp";
     private static final int SPJ_COMPILE_MAX_CPU_TIME_MS = 10000;
-    private static final int SPJ_COMPILE_MAX_REAL_TIME_MS = 20000;
 
     /**
      * Refuses a source that is empty, over the cap, or against its language's policy, with the reason as the 400's
@@ -92,7 +97,7 @@ public class JudgeService {
                 .srcName(language.getSrcName())
                 .exeName(language.getExeName())
                 .maxCpuTime(3000)
-                .maxRealTime(5000)
+                .maxRealTime(COMPILE_MAX_REAL_TIME_MS)
                 .maxMemory(language.getCompileMaxMemory())
                 .compileCommand(language.getCompileCommand())
                 .env(COMPILE_ENV.getOrDefault(language.getIdentifier(), List.of()))
@@ -131,7 +136,7 @@ public class JudgeService {
                             .srcName(SPJ_SRC_NAME)
                             .exeName(SPJ_EXE_NAME)
                             .maxCpuTime(SPJ_COMPILE_MAX_CPU_TIME_MS)
-                            .maxRealTime(SPJ_COMPILE_MAX_REAL_TIME_MS)
+                            .maxRealTime(COMPILE_MAX_REAL_TIME_MS)
                             .maxMemory(checkerLanguage.getCompileMaxMemory())
                             .compileCommand(checkerLanguage.getCompileCommand())
                             .build());

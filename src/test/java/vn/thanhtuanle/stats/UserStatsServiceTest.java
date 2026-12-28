@@ -200,4 +200,46 @@ class UserStatsServiceTest {
         assertThat(stats.solvedCount()).isEqualTo(120);
         assertThat(stats.solvedProblems()).hasSizeLessThanOrEqualTo(100);
     }
+
+    private void inContest(UUID submission, UUID contest) {
+        jdbc.update("update t_submissions set contest_id = ? where id = ?", contest, submission);
+    }
+
+    /** One accepted practice submission, one in a frozen contest and one in another. */
+    private UUID seedContests() {
+        UUID frozen = UUID.randomUUID();
+        LocalDateTime t = LocalDateTime.now().minusHours(1);
+        add("practice", 0, t);
+        inContest(add("hidden", 0, t.plusMinutes(1)), frozen);
+        inContest(add("shown", 0, t.plusMinutes(2)), UUID.randomUUID());
+        return frozen;
+    }
+
+    @Test
+    void aFrozenContestLeavesNoTraceForOthers() {
+        UUID frozen = seedContests();
+        doReturn(Set.of(frozen)).when(catalog).frozenContests();
+
+        for (UUID viewer : new UUID[] {stranger, null}) {
+            UserStatsDto stats = service.stats(user, viewer);
+            assertThat(stats.solvedProblems()).containsExactly("practice", "shown");
+            assertThat(stats.recent()).extracting(RecentSubmissionDto::problemSlug).containsExactly("shown", "practice");
+            assertThat(stats.solvedCount()).isEqualTo(2);
+            assertThat(stats.attemptedCount()).isEqualTo(2);
+            assertThat(stats.submissionCount()).isEqualTo(2);
+            assertThat(stats.acceptedCount()).isEqualTo(2);
+        }
+        assertThat(service.stats(user, user).solvedCount()).as("the owner").isEqualTo(3);
+    }
+
+    @Test
+    void withoutAnAnswerEveryContestSubmissionIsHidden() {
+        seedContests();
+        doThrow(new ProblemCatalogUnavailableException()).when(catalog).frozenContests();
+
+        UserStatsDto stats = service.stats(user, stranger);
+
+        assertThat(stats.solvedProblems()).containsExactly("practice");
+        assertThat(stats.submissionCount()).isEqualTo(1);
+    }
 }

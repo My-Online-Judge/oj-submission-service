@@ -32,6 +32,10 @@ progress are advisory: they are not stored, they are fanned out across instances
 (the verdict over `oj.verdicts`), and a lost one leaves only a gap the verdict fills. A record of either topic the
 consumer gives up on is dropped, not dead-lettered.
 
+Public statistics (`GET /api/v1/users/{id}/stats`): while a contest's scoreboard is frozen, a user's submissions to that
+contest are left out for everyone but that user (problem-service says which contests, `ListFrozenContests`). When
+problem-service cannot answer, every contest submission is left out, so a hidden result never shows.
+
 Languages: `GET /api/v1/languages` is the public list of enabled ones. With `language:update` (SYS_ROOT only),
 `GET /api/v1/languages/all` adds the disabled ones and `PUT /api/v1/languages/{id}` (`disabled`, `compileCommand`,
 `compileMaxMemory` in bytes, 16 MB to 4 GB, or -1 for no limit) changes one. A disabled language takes no new submission; its

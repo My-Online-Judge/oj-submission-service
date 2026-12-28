@@ -40,6 +40,10 @@ public enum ErrorCode implements ErrorCodeSpec {
     QUEUE_FULL("The judge is busy, try again in a moment", HttpStatus.SERVICE_UNAVAILABLE),
     STREAMS_FULL("Too many verdict streams are open, try again in a moment", HttpStatus.SERVICE_UNAVAILABLE),
     SUBMISSION_NOT_FINISHED("This submission is still being judged", HttpStatus.CONFLICT),
+    LANGUAGE_NOT_FOUND("Language not found", HttpStatus.NOT_FOUND),
+    COMPILE_COMMAND_INVALID("Compile command must be 1-255 characters on one line and contain {src_path}", HttpStatus.BAD_REQUEST),
+    COMPILE_COMMAND_NOT_ALLOWED("This language has no compile step", HttpStatus.BAD_REQUEST),
+    COMPILE_MEMORY_INVALID("Compile memory must be 16 MB to 4 GB, or -1 for no limit", HttpStatus.BAD_REQUEST),
     CONTEST_NOT_RUNNING("Contest is not running", HttpStatus.BAD_REQUEST),
     // Contest enrollment design §4.5: the contest requires registration and the submitter is not registered.
     CONTEST_NOT_ENROLLED("Register for this contest to submit", HttpStatus.FORBIDDEN),

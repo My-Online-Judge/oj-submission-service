@@ -36,5 +36,5 @@ public class LanguageResponseDto extends BaseResponse {
 
     private String editorFormat;
 
-    private boolean isDisabled = false;
+    private boolean disabled;
 }

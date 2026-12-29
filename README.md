@@ -36,6 +36,13 @@ Public statistics (`GET /api/v1/users/{id}/stats`): while a contest's scoreboard
 contest are left out for everyone but that user (problem-service says which contests, `ListFrozenContests`). When
 problem-service cannot answer, every contest submission is left out, so a hidden result never shows.
 
+Similar solutions: `GET /api/v1/submissions/similarity?contestId=&problemSlug=` (`submission:read_any`) compares each
+contestant's last accepted solution with the others' in the same language (C and C++ count as one). Names, comments,
+numbers, strings and layout are set aside, then runs of 8 tokens are fingerprinted (winnowing); it answers the 50 most
+alike pairs from 60 % up, without their code. At most the newest 1,000 solutions are compared, those under 40 tokens
+are left out, one report runs at a time per instance (429 `SIMILARITY_BUSY`), and nothing is stored. The percentage is
+a reason to read both, not proof: short problems have few ways to be solved.
+
 Languages: `GET /api/v1/languages` is the public list of enabled ones. With `language:update` (SYS_ROOT only),
 `GET /api/v1/languages/all` adds the disabled ones and `PUT /api/v1/languages/{id}` (`disabled`, `compileCommand`,
 `compileMaxMemory` in bytes, 16 MB to 4 GB, or -1 for no limit) changes one. A disabled language takes no new submission; its

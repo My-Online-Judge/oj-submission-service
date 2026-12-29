@@ -52,6 +52,7 @@ public enum ErrorCode implements ErrorCodeSpec {
     RUN_IN_PROGRESS("You already have a run in progress", HttpStatus.TOO_MANY_REQUESTS),
     RUN_BUSY("The run lane is busy, try again in a moment", HttpStatus.SERVICE_UNAVAILABLE),
     RUN_TIMED_OUT("Your run took too long to answer. Try again", HttpStatus.GATEWAY_TIMEOUT),
+    SIMILARITY_BUSY("Another similarity check is running, try again in a moment", HttpStatus.TOO_MANY_REQUESTS),
     // A problem without a published test-case bundle (a draft): the client's condition, not a server fault.
     PROBLEM_NOT_JUDGEABLE("This problem has no test data yet", HttpStatus.CONFLICT),
     UNCATEGORIZED_EXCEPTION("Uncategorized error", HttpStatus.INTERNAL_SERVER_ERROR);

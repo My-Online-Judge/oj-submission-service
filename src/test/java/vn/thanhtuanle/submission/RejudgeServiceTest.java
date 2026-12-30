@@ -104,7 +104,7 @@ class RejudgeServiceTest extends PostgresTest {
         assertThat(request.get("spj_version").asText()).isEqualTo("ab12");
         assertThat(request.get("spj_src").asText()).isEqualTo(CHECKER);
         assertThat(request.get("spj_config")).isEqualTo(new ObjectMapper().readTree("{\"exe_name\":\"spj-{spj_version}\","
-                + "\"command\":\"{exe_path} {in_file_path} {user_out_file_path}\",\"seccomp_rule\":\"c_cpp\"}"));
+                + "\"command\":\"{exe_path} {in_file_path} {user_out_file_path} {answer_file_path}\",\"seccomp_rule\":\"c_cpp\"}"));
         JsonNode compile = request.get("spj_compile_config");
         assertThat(compile.get("compile_command").asText())
                 .isEqualTo("/usr/bin/g++ -DONLINE_JUDGE -O2 -w -fmax-errors=3 -std=c++17 {src_path} -lm -o {exe_path}");

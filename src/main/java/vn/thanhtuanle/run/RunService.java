@@ -125,11 +125,12 @@ public class RunService {
         long expiresAt = clock.millis() + props.getTimeout().toMillis();
         SubmissionRequestedEvent template = judgeService.buildRequestedEvent(runId.toString(), source, spec, language,
                 0, checkerLanguage);
-        // The sandbox requires an expected output per case unless a checker judges it: an empty one for a case the
-        // user gave none for (RunResultMapper turns the resulting WRONG_ANSWER back into "ran").
+        // The sandbox compares with an expected output, or hands it to the checker. For a case the user gave none for it
+        // requires an empty one unless a checker judges it (RunResultMapper turns the resulting WRONG_ANSWER back into
+        // "ran").
+        String missing = checker ? null : "";
         List<RunTestCase> testCases = cases.stream()
-                .map(c -> new RunTestCase(c.getInput(),
-                        checker ? null : (c.getExpectedOutput() == null ? "" : c.getExpectedOutput())))
+                .map(c -> new RunTestCase(c.getInput(), c.getExpectedOutput() == null ? missing : c.getExpectedOutput()))
                 .toList();
         RunRequestedEvent event = RunRequestedEvent.from(template, runId.toString(), expiresAt, testCases);
         event.setReplyTo(props.getInstanceId());

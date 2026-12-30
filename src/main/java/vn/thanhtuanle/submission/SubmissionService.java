@@ -169,7 +169,8 @@ public class SubmissionService {
         return PageResponse.of(found.map(s -> {
             PublicUser u = s.getUserId() == null ? null : users.get(s.getUserId());
             return new SubmissionListItemDto(s.getId(), s.getCreatedAt(), s.getUserId(), u == null ? null : u.username(),
-                    s.getProblemSlug(), s.getLanguage().getName(), s.getStatus(), s.getCpuTime(), s.getMemory());
+                    s.getProblemSlug(), s.getLanguage().getName(), s.getStatus(), s.getCpuTime(), s.getMemory(),
+                    s.getScore(), s.getMaxScore());
         }));
     }
 

@@ -20,6 +20,10 @@ public class TestCaseResultDto {
     private Integer cpuTime;
     private Integer realTime;
     private Long memory;
+    /** Null when the problem has no points. */
+    private Integer points;
+    /** Null when the test belongs to no subtask. */
+    private Integer subtask;
     private boolean sample;
     private String input;
     private String expectedOutput;

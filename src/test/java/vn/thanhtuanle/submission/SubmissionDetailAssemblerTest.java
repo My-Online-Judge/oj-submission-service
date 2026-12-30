@@ -57,6 +57,21 @@ class SubmissionDetailAssemblerTest {
     }
 
     @Test
+    void aScoredHiddenCase_showsItsPointsAndSubtaskAndStillNoTestData() {
+        JudgeResultDto scored = judged("2", -1);
+        scored.setPoints(60);
+        scored.setSubtask(1);
+        Submission s = submissionWith(List.of(scored));
+        when(problemCatalog.sampleCases(s.getProblemId())).thenReturn(Map.of());
+
+        TestCaseResultDto row = assembler.assemble(s).get(0);
+
+        assertThat(row.getPoints()).isEqualTo(60);
+        assertThat(row.getSubtask()).isEqualTo(1);
+        assertThat(row.getActualOutput()).isNull();
+    }
+
+    @Test
     void sampleCase_exposesInputExpectedAndActual() {
         Submission s = submissionWith(List.of(judged("1", -1)));
         when(problemCatalog.sampleCases(s.getProblemId()))

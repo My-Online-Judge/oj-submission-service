@@ -51,12 +51,13 @@ public class JudgeService {
 
     /*
      * A checker, as qduoj compiles and runs it. qduoj formats the braces itself: the binary is cached per sandbox as
-     * /judger/spj/spj-<version> and runs as `spj <input file> <user output file>`. It is compiled inside the first
-     * judge request that needs it, so it gets more CPU time than a submission's compile.
+     * /judger/spj/spj-<version> and runs as `spj <input file> <user output file> <answer file>`, the order testlib
+     * reads them in. It is compiled inside the first judge request that needs it, so it gets more CPU time than a
+     * submission's compile.
      */
     private static final String SPJ_EXE_NAME = "spj-{spj_version}";
     private static final String SPJ_SRC_NAME = "spj-{spj_version}.cpp";
-    private static final String SPJ_COMMAND = "{exe_path} {in_file_path} {user_out_file_path}";
+    private static final String SPJ_COMMAND = "{exe_path} {in_file_path} {user_out_file_path} {answer_file_path}";
     private static final String SPJ_SECCOMP_RULE = "c_cpp";
     private static final int SPJ_COMPILE_MAX_CPU_TIME_MS = 10000;
 

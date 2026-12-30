@@ -121,6 +121,11 @@ public interface SubmissionRepository extends JpaRepository<Submission, UUID>, J
     @Query("UPDATE Submission s SET s.judgedBy = :judgedBy WHERE s.id = :id")
     int recordJudgedBy(@Param("id") UUID id, @Param("judgedBy") String judgedBy);
 
+    /** The points of the verdict just stored, under the same rule as {@link #recordJudgedBy}. */
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("UPDATE Submission s SET s.score = :score, s.maxScore = :maxScore WHERE s.id = :id")
+    int recordScore(@Param("id") UUID id, @Param("score") Integer score, @Param("maxScore") Integer maxScore);
+
     /**
      * {@link #applyVerdict} of the generation {@code gen} only: a verdict of an earlier judging (a redelivery, or a
      * dead-letter replay after a rejudge) matches no row. Separate from {@link #applyVerdict} for the same reason as
@@ -148,7 +153,8 @@ public interface SubmissionRepository extends JpaRepository<Submission, UUID>, J
     @Query("""
             UPDATE Submission s
             SET s.status = 6, s.result = null, s.cpuTime = null, s.time = 0, s.memory = 0L, s.errorMessage = null,
-                s.details = null, s.judgingStartedAt = null, s.rejudgeCount = s.rejudgeCount + 1, s.updatedAt = :now
+                s.details = null, s.score = null, s.maxScore = null, s.judgingStartedAt = null,
+                s.rejudgeCount = s.rejudgeCount + 1, s.updatedAt = :now
             WHERE s.id = :id AND s.status NOT IN (6, 7)
             """)
     int resetForRejudge(@Param("id") UUID id, @Param("now") LocalDateTime now);

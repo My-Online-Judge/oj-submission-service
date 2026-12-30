@@ -96,7 +96,7 @@ class RunRequestedWireFormatTest {
     }
 
     @Test
-    void aCheckerProblemsCasesCarryNoOutput() throws Exception {
+    void aCheckerProblemsCaseWithoutAnExpectedOutputCarriesNone() throws Exception {
         SubmissionRequestedEvent template = new JudgeService().buildRequestedEvent("ignored", "int main(){}",
                 CHECKER_SPEC, c(), 0, cpp());
         RunRequestedEvent event = RunRequestedEvent.from(template, RUN_ID, 1L, List.of(new RunTestCase("1 2\n", null)));

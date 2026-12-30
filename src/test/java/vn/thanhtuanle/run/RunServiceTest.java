@@ -131,14 +131,14 @@ class RunServiceTest {
     }
 
     @Test
-    void aCheckerProblemSendsCasesWithoutOutput() {
+    void aCheckerProblemSendsTheExpectedOutputOnlyOfACaseThatHasOne() {
         when(problemCatalog.judgeSpec(eq("a-plus-b"), eq(false), isNull(), any())).thenReturn(
                 new JudgeSpec(PROBLEM_ID, "a-plus-b", 1000, 256L, "v1", null, "int main(){return 0;}", "ab12"));
         when(checkerLanguages.forSpec(any())).thenReturn(new Language());
 
         service.run(req);
 
-        assertThat(published().getTestCase()).extracting(RunTestCase::output).containsOnlyNulls();
+        assertThat(published().getTestCase()).containsExactly(new RunTestCase("4\n", "1\n"), new RunTestCase("2\n", null));
     }
 
     @Test

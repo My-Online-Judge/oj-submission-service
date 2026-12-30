@@ -102,7 +102,7 @@ class SubmissionRequestedWireFormatTest {
         ObjectNode expected = (ObjectNode) objectMapper.readTree(outbox(cJudgeRequest()));
         expected.setAll((ObjectNode) objectMapper.readTree("{\"spj_version\":\"ab12\","
                 + "\"spj_config\":{\"exe_name\":\"spj-{spj_version}\","
-                + "\"command\":\"{exe_path} {in_file_path} {user_out_file_path}\",\"seccomp_rule\":\"c_cpp\"},"
+                + "\"command\":\"{exe_path} {in_file_path} {user_out_file_path} {answer_file_path}\",\"seccomp_rule\":\"c_cpp\"},"
                 + "\"spj_compile_config\":{\"env\":[],\"src_name\":\"spj-{spj_version}.cpp\","
                 + "\"exe_name\":\"spj-{spj_version}\",\"max_cpu_time\":10000,\"max_real_time\":20000,"
                 + "\"max_memory\":1073741824,"

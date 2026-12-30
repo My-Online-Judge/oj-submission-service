@@ -1,5 +1,6 @@
 package vn.thanhtuanle.judge.dto;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -35,4 +36,12 @@ public class JudgeResultDto {
     private String outputMd5;
 
     private String output;
+
+    /** Of a problem with points only. Left out of the stored JSON when null: the version before V13 cannot read them. */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Integer points;
+
+    /** The subtask the test belongs to, null for a test that earns its own points. */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Integer subtask;
 }

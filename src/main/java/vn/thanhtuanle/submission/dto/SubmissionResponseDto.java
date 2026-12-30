@@ -23,6 +23,8 @@ public class SubmissionResponseDto extends BaseResponse {
     private String errorMessage;
     private Integer cpuTime;
     private Long memory;
+    private Integer score;
+    private Integer maxScore;
     private Boolean shareSubmission;
     private LanguageResponseDto language;
     private List<TestCaseResultDto> details;

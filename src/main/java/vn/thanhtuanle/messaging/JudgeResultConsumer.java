@@ -79,6 +79,9 @@ public class JudgeResultConsumer {
                 submissionRepository.recordJudgedBy(id, judgedBy.length() > MAX_JUDGED_BY_CHARS
                         ? judgedBy.substring(0, MAX_JUDGED_BY_CHARS) : judgedBy);
             }
+            if (event.getMaxScore() != null && status != SubmissionResult.SYSTEM_ERROR.getValue()) {
+                submissionRepository.recordScore(id, event.getScore(), event.getMaxScore());
+            }
             Submission submission = submissionRepository.findById(id).orElseThrow(
                     () -> new IllegalStateException("Submission " + id + " vanished after its verdict was written"));
             boolean rejudge = submission.getRejudgeCount() > 0;

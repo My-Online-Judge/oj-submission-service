@@ -23,6 +23,20 @@ minute. Every `SubmissionVerdictRecorded`, the reconcile job's SYSTEM_ERROR incl
 generation (`rejudgeCount`, oj-common 0.10.0) the verdict was stored under: the relay's passes can send two verdicts
 of one submission out of order, and problem-service keeps the newer one by it.
 
+Points (V13): when the problem has points, `submission.judged` carries `score` and `maxScore`, and each of its `details`
+`points` and `subtask`; they are stored with the verdict and shown to the submitter. Some points without passing every
+test is status 8, Partially accepted, which counts as not solved everywhere. A rejudge clears the score; changing a
+problem's points does not, until its submissions are rejudged.
+
+Rolling back below V13: the older version cannot read `points` and `subtask` in the stored `details`, so a scored
+submission, and every list that holds one, answers 500. Take them out; the score columns stay, and a rejudge on V13
+brings the points per test back:
+
+```sql
+UPDATE t_submissions SET details = (SELECT jsonb_agg(d - 'points' - 'subtask' ORDER BY i)
+    FROM jsonb_array_elements(details) WITH ORDINALITY AS t(d, i)) WHERE max_score IS NOT NULL;
+```
+
 Live stream (`GET /api/v1/submissions/{id}/stream`, SSE): while a submission is judged the stream carries a `started`
 event (`{"status": 7}`, from the worker's `submission.started`, consumer group `submission-started`; also sent at
 subscribe time when the row is already JUDGING) and one `progress` event per judged case (`{testCase, result, error,

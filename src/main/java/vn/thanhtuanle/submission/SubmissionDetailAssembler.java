@@ -54,6 +54,8 @@ public class SubmissionDetailAssembler {
                 .cpuTime(d.getCpuTime())
                 .realTime(d.getRealTime())
                 .memory(d.getMemory())
+                .points(d.getPoints())
+                .subtask(d.getSubtask())
                 .sample(sample != null);
 
         if (sample != null) {

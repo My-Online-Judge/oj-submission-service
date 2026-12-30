@@ -42,6 +42,11 @@ public class Submission extends BaseEntity {
 
     private Long memory;
 
+    /** Points earned, of {@code maxScore}; both null when the problem had none, or before a verdict. */
+    private Integer score;
+
+    private Integer maxScore;
+
     private Boolean shareSubmission;
 
     // The problem this was submitted to. Problems move to problem-service (sub-project 2b), so this is a
